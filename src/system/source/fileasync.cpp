@@ -653,11 +653,32 @@ void VDFileAsyncNT::FastWriteEnd() {
 		ThrowError();
 }
 
+BOOL WriteFileSubivided(HANDLE hfile, LPCVOID buffer, DWORD writesize, LPDWORD written) {
+	DWORD blocksize = 8 * 1024 * 1024;
+	DWORD written_thistime, writesize_thistime;
+	BOOL res;
+	*written = 0;
+
+	while (*written < writesize) {
+		writesize_thistime = writesize - *written;
+		if (writesize_thistime > blocksize) {
+			writesize_thistime = blocksize;
+		}
+
+		res = WriteFile(hfile, &((uint8_t*)buffer)[*written], writesize_thistime, &written_thistime, NULL);
+		*written += written_thistime;
+		if (!res) {
+			return res;
+		}
+	}
+	return 1;
+}
+
 void VDFileAsyncNT::Write(sint64 pos, const void *p, uint32 bytes) {
 	Seek(pos);
 
 	DWORD dwActual;
-	if (!WriteFile(mhFileSlow, p, bytes, &dwActual, NULL) || (mClientSlowPointer += dwActual),(dwActual != bytes))
+	if (!WriteFileSubivided(mhFileSlow, p, bytes, &dwActual) || (mClientSlowPointer += dwActual),(dwActual != bytes))
 		throw MyWin32Error("Write error occurred on file \"%s\": %%s", GetLastError(), mFilename.c_str());
 }
 

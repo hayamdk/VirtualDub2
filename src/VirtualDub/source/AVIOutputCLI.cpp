@@ -1024,7 +1024,7 @@ bool AVIOutputCLI::init(const wchar_t *pwszFile) {
 
 	bool useOutputPath = mTemplate.mbUseOutputPathAsTemp;
 	if (mpVideoOutput) {
-		VDCLIPipeW32 videoOutputPipe(1024, true, false);
+		VDCLIPipeW32 videoOutputPipe(1024*1024*16, true, false);
 		mVideoPipe.Init(mBufferSize, false, true);
 
 		mpVideoOutput->init(mVideoPipe.GetInput());

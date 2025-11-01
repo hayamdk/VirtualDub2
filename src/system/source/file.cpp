@@ -286,10 +286,31 @@ bool VDFile::enableExtendValid() {
 	return bSuccessful;
 }
 
+BOOL ReadFileSubdivided(HANDLE hfile, LPVOID buffer, DWORD readsize, LPDWORD actual_read) {
+	const DWORD blocksize = 8 * 1024 * 1024;
+	DWORD actual_read_thistime, readsize_thistime;
+	BOOL res;
+	*actual_read = 0;
+
+	while (*actual_read < readsize) {
+		readsize_thistime = readsize - *actual_read;
+		if (readsize_thistime > blocksize) {
+			readsize_thistime = blocksize;
+		}
+
+		res = ReadFile(hfile, &((uint8_t*)buffer)[*actual_read], readsize_thistime, &actual_read_thistime, NULL);
+		*actual_read += actual_read_thistime;
+		if (!res) {
+			return res;
+		}
+	}
+	return TRUE;
+}
+
 long VDFile::readData(void *buffer, long length) {
 	DWORD dwActual;
 
-	if (!ReadFile(mhFile, buffer, (DWORD)length, &dwActual, NULL))
+	if (!ReadFileSubdivided(mhFile, buffer, (DWORD)length, &dwActual))
 		throw MyWin32Error("Cannot read from file \"%ls\": %%s", GetLastError(), mpFilename.get());
 
 	mFilePosition += dwActual;
