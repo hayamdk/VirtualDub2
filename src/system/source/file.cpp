@@ -303,6 +303,9 @@ BOOL ReadFileSubdivided(HANDLE hfile, LPVOID buffer, DWORD readsize, LPDWORD act
 		if (!res) {
 			return res;
 		}
+		if (actual_read_thistime < readsize_thistime) {
+			break; //should be EOF
+		}
 	}
 	return TRUE;
 }
